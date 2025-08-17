@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en" >
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Neumorphic Calculator - Smaller & Hazelnut Pink</title>
+  <style>
+    :root {
+      --bg: #e0e0e0;
+      --calc-bg: #e0e0e0;
+      --button-bg: #e0e0e0;
+      --button-shadow-light: #ffffff;
+      --button-shadow-dark: #bebebe;
+      --display-bg: #f7f7f7;
+      --display-text: #333333;
+      --operator-bg: #d9a6a6; /* soft hazelnut pink */
+      --operator-shadow-dark: #b58080;
+      --operator-shadow-light: #f2cbcb;
+      --operator-text: #5a2a2a;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      background: var(--bg);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      user-select: none;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #calculator {
+      background: var(--calc-bg);
+      border-radius: 30px;
+      width: 280px;       /* reduced width */
+      padding: 30px 25px 35px 25px; /* adjusted padding */
+      box-shadow:
+        8px 8px 24px var(--button-shadow-dark),
+        -8px -8px 24px var(--button-shadow-light);
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    #display {
+      height: 60px;      /* slightly smaller */
+      border-radius: 25px;
+      background: var(--display-bg);
+      color: var(--display-text);
+      font-size: 2rem;   /* smaller font */
+      padding: 10px 25px;
+      box-shadow:
+        inset 5px 5px 8px var(--button-shadow-dark),
+        inset -5px -5px 8px var(--button-shadow-light);
+      text-align: right;
+      margin-bottom: 30px;
+      overflow-x: auto;
+    }
+
+    #buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-gap: 16px;
+    }
+
+    button {
+      height: 60px;       /* smaller buttons */
+      border-radius: 50%;
+      border: none;
+      background: var(--button-bg);
+      box-shadow:
+        5px 5px 8px var(--button-shadow-dark),
+        -5px -5px 8px var(--button-shadow-light);
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #555;
+      cursor: pointer;
+      transition: all 0.15s ease-in-out;
+    }
+
+    button:active {
+      box-shadow:
+        inset 5px 5px 8px var(--button-shadow-dark),
+        inset -5px -5px 8px var(--button-shadow-light);
+      color: #111;
+      transform: scale(0.95);
+    }
+
+    button.operator {
+      background: var(--operator-bg);
+      color: var(--operator-text);
+      box-shadow:
+        5px 5px 10px var(--operator-shadow-dark),
+        -5px -5px 10px var(--operator-shadow-light);
+      font-weight: 700;
+    }
+
+    button.operator:active {
+      box-shadow:
+        inset 5px 5px 10px var(--operator-shadow-dark),
+        inset -5px -5px 10px var(--operator-shadow-light);
+      color: var(--operator-text);
+    }
+
+    button.wide {
+      grid-column: span 2;
+      border-radius: 35px;
+      padding-left: 20px;
+      padding-right: 20px;
+      text-align: left;
+    }
+  </style>
+</head>
+<body>
+  <div id="calculator" role="region" aria-label="Calculator">
+    <div id="display" tabindex="0">0</div>
+    <div id="buttons">
+      <button class="operator" data-action="AC">AC</button>
+      <button class="operator" data-action="DEL">DEL</button>
+      <button class="operator" data-action="%">%</button>
+      <button class="operator" data-action="/">/</button>
+
+      <button data-action="7">7</button>
+      <button data-action="8">8</button>
+      <button data-action="9">9</button>
+      <button class="operator" data-action="x">x</button>
+
+      <button data-action="4">4</button>
+      <button data-action="5">5</button>
+      <button data-action="6">6</button>
+      <button class="operator" data-action="-">-</button>
+
+      <button data-action="1">1</button>
+      <button data-action="2">2</button>
+      <button data-action="3">3</button>
+      <button class="operator" data-action="+">+</button>
+
+      <button class="wide" data-action="0">0</button>
+      <button data-action=".">.</button>
+      <button class="operator" data-action="=">=</button>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const display = document.getElementById("display");
+      const buttons = document.getElementById("buttons");
+
+      let input = "";
+
+      const operators = ["/", "x", "-", "+", "%"];
+
+      function updateDisplay() {
+        display.textContent = input || "0";
+      }
+
+      function formatExpression(expr) {
+        return expr.replace(/x/g, "*").replace(/%/g, "/100");
+      }
+
+      function calculate() {
+        if (!input) return;
+        try {
+          const formatted = formatExpression(input);
+          const result = eval(formatted);
+          if (result === Infinity || result === -Infinity) throw new Error();
+          if (isNaN(result)) throw new Error();
+          input = String(result);
+          updateDisplay();
+        } catch {
+          input = "Error";
+          updateDisplay();
+        }
+      }
+
+      function handleInput(label) {
+        if (input === "Error") input = "";
+
+        if (label === "AC") {
+          input = "";
+          updateDisplay();
+          return;
+        }
+        if (label === "DEL") {
+          input = input.slice(0, -1);
+          updateDisplay();
+          return;
+        }
+        if (label === "=") {
+          calculate();
+          return;
+        }
+
+        const lastChar = input.slice(-1);
+
+        if (operators.includes(label)) {
+          if (input === "" && label !== "-") return;
+          if (operators.includes(lastChar)) {
+            if (!(label === "-" && lastChar !== "-")) return;
+          }
+        }
+
+        input += label;
+        updateDisplay();
+      }
+
+      buttons.addEventListener("click", (e) => {
+        if (!e.target.matches("button")) return;
+        const label = e.target.getAttribute("data-action");
+        handleInput(label);
+      });
+
+      window.addEventListener("keydown", (e) => {
+        const allowedKeys = "0123456789.+-/%";
+        let key = e.key;
+
+        if (
+          allowedKeys.includes(key) ||
+          key === "Enter" ||
+          key === "Backspace" ||
+          key === "Delete" ||
+          key === "*"
+        ) {
+          e.preventDefault();
+
+          if (key === "Enter") {
+            calculate();
+          } else if (key === "Backspace") {
+            input = input.slice(0, -1);
+            updateDisplay();
+          } else if (key === "Delete") {
+            input = "";
+            updateDisplay();
+          } else if (key === "*") {
+            handleInput("x");
+          } else {
+            handleInput(key);
+          }
+        }
+      });
+
+      updateDisplay();
+    })();
+  </script>
+</body>
+</html>
